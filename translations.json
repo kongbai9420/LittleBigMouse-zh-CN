@@ -1,0 +1,453 @@
+{
+  "targetVersion": "5.6.0",
+  "assemblies": {
+    "LittleBigMouse.Ui.Avalonia.dll": {
+      "listItemRules": [
+        {
+          "typeContains": "LbmOptionsViewModel",
+          "items": {
+            "Strait": {
+              "label": "直线穿越",
+              "description": "简单且极低 CPU 占用的跨屏过渡算法。"
+            },
+            "Cross": {
+              "label": "对角穿越",
+              "description": "按移动方向自然过渡，允许光标从屏幕角落斜向穿越。"
+            },
+            "PerModel": {
+              "label": "按显示器型号",
+              "description": "同品牌/型号的显示器共享同一套边框参数。"
+            },
+            "PerMonitor": {
+              "label": "按单台显示器",
+              "description": "每台物理显示器各自保存独立的边框参数。"
+            },
+            "Idle": { "label": "低（空闲）" },
+            "Below": { "label": "低于正常" },
+            "Normal": { "label": "正常" },
+            "Above": { "label": "高于正常" },
+            "High": { "label": "高" },
+            "Realtime": { "label": "实时" }
+          }
+        }
+      ],
+      "rules": [
+        {
+          "typeContains": "MainService",
+          "map": {
+            "Check for update": "检查更新",
+            "Open": "打开主界面",
+            "Start": "启动",
+            "Stop": "停止",
+            "Refresh": "刷新",
+            "Exit": "退出"
+          }
+        },
+        {
+          "typeContains": "ApplicationUpdaterView",
+          "map": {
+            "Update Little Big Mouse": "更新 LittleBigMouse",
+            "Current Version :": "当前版本：",
+            "Online version :": "在线版本：",
+            "If Little Big Mouse is useful to you, support its development on Ko-fi": "如果 LittleBigMouse 对你有帮助，欢迎在 Ko-fi 支持作者开发",
+            "Support on Ko-fi": "在 Ko-fi 支持作者",
+            "Update": "立即更新",
+            "Cancel": "取消",
+            "New version available": "发现新版本",
+            "Update failed": "更新失败",
+            "Download failed": "下载失败"
+          }
+        },
+        {
+          "typeContains": "AboutMonitor",
+          "map": {
+            "DPI Aware mouse move across screens for Windows 10 / 11": "适用于 Windows 10 / 11 的多屏 DPI 自适应鼠标跨屏工具",
+            "About": "关于"
+          }
+        },
+        {
+          "typeContains": "MonitorDebugPlugin",
+          "map": {
+            "Info": "信息"
+          }
+        },
+        {
+          "typeContains": "DefaultMonitorView",
+          "map": {
+            "Attach": "启用连接",
+            "Actions": "操作",
+            "Detach": "断开显示",
+            "Make primary": "设为主显示器",
+            "Exclude from mouse layout": "从鼠标跨屏布局中排除",
+            "The monitor stays on the desktop but the cursor can never travel onto it — for displays that are not really monitors (pump LCDs, sensor panels…)": "该屏幕仍保留在桌面中，但光标不会移动到它上面——适合水冷副屏、监控小屏等非常规显示器。",
+            "Primary": "主显示器",
+            "Mouse excluded": "已排除鼠标",
+            "attach this monitor": "启用连接此显示器",
+            "detach this monitor": "断开此显示器",
+            "make this monitor primary": "将此显示器设为主显示器"
+          }
+        },
+        {
+          "typeContains": "MonitorsLayoutPresenterViewModel",
+          "map": {
+            "apply the monitor layout": "应用显示器布局"
+          }
+        },
+        {
+          "typeContains": "LayoutOptions",
+          "map": {
+            "Settings": "设置",
+            "LittleBigMouse is running with elevated privileges and can work over elevated apps.": "LittleBigMouse 正以管理员权限运行，可在管理员权限程序窗口上正常工作。",
+            "Running elevated": "管理员权限运行中",
+            "Support LittleBigMouse": "支持 LittleBigMouse",
+            "Free and open source — if it's useful to you, consider buying me a coffee": "免费开源软件——如果它对你有帮助，欢迎请作者喝杯咖啡",
+            "General": "常规",
+            "Check for updates automatically": "自动检查更新",
+            "Look for new versions online in the background": "在后台自动检测在线新版本",
+            "Load at startup": "开机自启动",
+            "Start LittleBigMouse when you sign in": "登录 Windows 时自动启动 LittleBigMouse",
+            "Start minimized to tray": "启动时最小化到托盘",
+            "Hide tray icon": "隐藏托盘图标",
+            "Reopen the window by launching LittleBigMouse again": "隐藏后可再次运行 LittleBigMouse 重新打开窗口",
+            "Start with elevated privileges": "以管理员权限启动",
+            "Keeps working over elevated apps (admin accounts only; one UAC prompt on manual launch, none at logon)": "可在管理员权限应用上方正常跨屏（仅限管理员账户；手动启动会弹窗一次，开机自启无弹窗）",
+            "Daemon priority": "守护进程优先级",
+            "Process priority of the mouse engine": "鼠标跨屏引擎的进程优先级",
+            "While active (hooked)": "运行中（已挂钩）",
+            "While inactive (unhooked)": "暂停时（未挂钩）",
+            "Enable VCP monitor control": "启用 VCP 显示器控制",
+            "Brightness, contrast, inputs and smart-TV remotes over DDC/CI (adds a panel per monitor)": "通过 DDC/CI 调节亮度、对比度、输入源及智能电视遥控（为每台显示器增加控制面板）",
+            "Enable experimental features": "启用实验性功能",
+            "Argyll color calibration and smart-TV remote test tools in the VCP panel": "在 VCP 面板中启用 Argyll 校色与智能电视遥控测试工具",
+            "Activate debug tools": "启用调试工具",
+            "Extra tools for troubleshooting, like viewing exported layouts": "用于排查问题的附加工具，例如查看导出的虚拟布局",
+            "Mouse": "鼠标",
+            "Crossing algorithm": "跨屏算法",
+            "How the cursor jumps between screens": "光标在不同屏幕之间过渡的计算方式",
+            "Max travel distance": "最大跨屏距离",
+            "Maximum crossing jump, in pixels": "允许光标跨屏跳跃的最大距离（单位：像素）",
+            "Pause in games": "游戏时自动暂停",
+            "Pause crossing while a game captures the mouse": "当游戏捕获/锁定鼠标时自动暂停跨屏",
+            "While a game captures the mouse (hidden or confined cursor), LBM pauses so the game gets clean relative input. Turn off if LBM wrongly stays paused: some apps hide or confine the cursor without being games.": "当游戏隐藏或锁定光标时，LBM 会自动暂停以保证游戏获得纯净的相对输入。如果某些非游戏软件误触发暂停，请关闭此选项。",
+            "Detection interval": "检测间隔",
+            "Re-check mouse capture while gaming, in ms": "游戏期间重新检测鼠标捕获状态的时间间隔（毫秒）",
+            "Lower values react faster, 0 checks on every mouse event.": "数值越小响应越快，设为 0 则在每次鼠标事件时检测。",
+            "Horizontal loop": "水平循环",
+            "Re-enter from the opposite side": "光标移出屏幕一侧边缘后从另一侧重新进入",
+            "Vertical loop": "垂直循环",
+            "Adjust pointer speed": "自适应指针速度",
+            "Keep speed consistent across DPI": "在不同 DPI 的屏幕间保持一致的移动手感",
+            "Adjust the pointer speed when the system doesn't consider the screens ratio.": "当系统未按屏幕物理比例缩放速度时自动补偿指针速度。",
+            "Adjust pointer size": "自适应指针大小",
+            "Keep size consistent across DPI": "在不同 DPI 的屏幕间保持一致的指针视觉大小",
+            "Adjust the pointer size when the system doesn't consider the screens ratio.": "当系统未按屏幕物理比例缩放指针时自动调整指针大小。",
+            "Rescue shortcut": "紧急脱困快捷键",
+            "Frees the cursor when it gets trapped where you cannot click. Hold it for about a second. One key plus at least one of Ctrl, Alt, Shift or Win.": "当光标被卡在无法点击的区域时按住约 1 秒即可释放。需包含一个主键及至少一个 Ctrl/Alt/Shift/Win 修饰键。",
+            "Layout": "布局",
+            "Allow overlaps": "允许屏幕重叠",
+            "Screens may overlap in the layout": "允许在布局中将多个屏幕区域重叠放置",
+            "Allow discontinuity": "允许屏幕分离（留缝）",
+            "Gaps between monitors are allowed": "允许显示器之间保留物理间隙",
+            "Border values": "边框参数存储方式",
+            "Where each monitor's bezel borders are stored": "每台显示器物理边框宽度的保存维度",
+            "Warn before monitor actions": "显示器操作前弹出警告",
+            "Ask for confirmation before attaching, detaching or making a monitor primary": "在启用、断开或更改主显示器前弹出确认提示",
+            "Excluded processes": "排除进程列表",
+            "LBM pauses when these apps are focused": "当以下应用处于前台焦点时自动暂停 LBM",
+            "Add a process name or pattern": "添加进程名或匹配规则",
+            "game.exe or pattern": "输入 game.exe 或路径规则",
+            "Exclude": "添加排除",
+            "Add defaults": "添加默认规则",
+            "Add the built-in default exclusions (Epic, Steam, Riot, Xbox game folders) that aren't already in the list": "添加内置的常见游戏平台默认排除项（Epic、Steam、Riot、Xbox 游戏目录）",
+            "Seen processes": "最近检测到的进程",
+            "Click one to use it as pattern": "点击任意进程即可填入规则框",
+            "Remove": "移除"
+          }
+        },
+        {
+          "typeContains": "MonitorFrameView",
+          "map": {
+            "Place from windows config": "从 Windows 显示设置同步位置",
+            "Apply layout to system config": "将当前布局应用到系统设置",
+            "Reset Size": "重置尺寸",
+            "Unknown": "未知"
+          }
+        },
+        {
+          "typeContains": "MonitorExpandedFrameView",
+          "map": {
+            "Place from windows config": "从 Windows 显示设置同步位置",
+            "Apply layout to system config": "将当前布局应用到系统设置",
+            "Reset Size": "重置尺寸",
+            "Unknown": "未知"
+          }
+        },
+        {
+          "typeContains": "PluginsControlsView",
+          "map": {
+            "Options": "设置",
+            "Switch to list view": "切换为列表视图"
+          }
+        },
+        {
+          "typeContains": "LocationControlView",
+          "map": {
+            "Virtual layout": "虚拟布局（预览）",
+            "Back to local layout": "返回本机布局",
+            "Export layout": "导出布局",
+            "Export layout...": "导出布局...",
+            "Copy layout": "复制布局",
+            "Open virtual layout...": "打开虚拟布局...",
+            "View a layout exported by another user, without the hardware. Display only: it cannot be loaded as your own layout.": "无需对应硬件即可查看他人导出的布局文件。仅供查看，无法直接应用到本机。",
+            "Save": "保存",
+            "Apply on click": "点击时应用",
+            "Live update": "实时生效",
+            "Stop": "停止",
+            "Undo": "撤销",
+            "Copy failed": "复制失败",
+            "Export failed": "导出失败",
+            "Open virtual layout failed": "打开虚拟布局失败"
+          }
+        },
+        {
+          "typeContains": "MonitorWarningDialog",
+          "map": {
+            "Attach monitor": "启用显示器",
+            "Attach this monitor to the desktop?": "确定将此显示器重新连接到桌面吗？",
+            "LittleBigMouse will re-enable this monitor with its last saved position, resolution, orientation and refresh rate. If those no longer match your setup, a monitor may receive an unsupported mode or another screen may change resolution.": "LittleBigMouse 将按上次保存的位置、分辨率、方向和刷新率重新启用此显示器。如果与当前硬件不匹配，可能导致黑屏或其它屏幕分辨率变化。",
+            "If a screen ends up black or misconfigured:": "如果屏幕黑屏或显示异常：",
+            "Attach": "启用连接",
+            "Make primary monitor": "设为主显示器",
+            "Make this monitor the primary display?": "确定将此显示器设为主显示器吗？",
+            "Windows anchors the desktop on the primary display: every monitor position changes, open windows may move, and the taskbar goes to the new primary. LittleBigMouse will re-anchor its layout accordingly.": "Windows 会以主显示器为桌面坐标原点：所有屏幕位置会重新计算，已打开的窗口可能移动，任务栏也会切到新主屏。LittleBigMouse 将同步更新布局锚点。",
+            "To revert:": "如何恢复：",
+            "Use 'Make primary' on the previous monitor, or in Settings > System > Display select it and check 'Make this my main display'.": "在原主屏上再次点击「设为主显示器」，或在 Windows 设置 > 系统 > 屏幕 中勾选「使之成为我的主显示器」。",
+            "Make primary": "设为主显示器",
+            "Detach monitor": "断开显示器",
+            "Detach this monitor from the desktop?": "确定从桌面断开此显示器吗？",
+            "Windows will stop using this monitor: its screen will go black immediately. This change is kept after a restart, and reattaching it from LittleBigMouse does not always succeed.": "Windows 将立即停用此显示器并黑屏。该设置在重启后依然生效，且后续从 LittleBigMouse 重新连接不一定总是成功。",
+            "To get the monitor back with Windows:": "如何在 Windows 中恢复此显示器：",
+            "1. Right-click the desktop and choose Display settings (or open Settings > System > Display).": "1. 右键桌面选择「显示设置」（或打开 设置 > 系统 > 屏幕）。",
+            "2. Select the detached monitor, then under Multiple displays choose 'Extend desktop to this display'. There you can also fix the resolution and refresh rate.": "2. 选中已断开的显示器，在「多显示器」下拉菜单中选择「扩展桌面到此显示器」，并可在此调整分辨率与刷新率。",
+            "3. If it is not listed, click 'Detect other display' there, or press Win+P and choose 'Extend'.": "3. 如果列表中未显示，请点击「检测其他显示器」，或按 Win+P 选择「扩展」。",
+            "Don't show this warning again": "不再显示此警告",
+            "Also adjust display scales to match physical sizes": "同时调整系统缩放比例以匹配物理尺寸",
+            "Cancel": "取消",
+            "Detach": "断开显示",
+            "Apply layout to system": "应用布局到系统设置",
+            "Apply this layout to the system configuration?": "确定将当前布局应用到 Windows 显示设置吗？",
+            "Monitor positions will be recomputed from the physical layout and applied to the system immediately. The system cannot represent bezels or gaps: adjacent monitors become edge-to-edge, aligned on their physical crossing point.": "系统将按物理布局重新计算并立即应用各显示器位置。由于 Windows 不支持边框和缝隙，相邻屏幕会紧贴对齐在物理跨屏点上。",
+            "If the result looks wrong:": "如果应用结果不理想：",
+            "1. Rearrange the monitors in the system display settings, or use 'Place from windows config' to re-import the system layout into LittleBigMouse.": "1. 可在 Windows 显示设置中重新排列显示器，或点击「从 Windows 显示设置同步位置」重新导入。",
+            "Apply": "应用",
+            "Display change failed": "显示设置更改失败",
+            "LittleBigMouse stopped the operation and restored the last known desktop configuration. No partial monitor layout was intentionally applied.": "LittleBigMouse 已中止本次操作并恢复了上一个可用桌面配置，未保留不完整的布局更改。",
+            "What to do next:": "建议操作：",
+            "Open the system display settings and confirm that every monitor is connected and using a supported mode, then try again.": "请打开系统显示设置，确认每台显示器均已正常连接且使用受支持的显示模式后再重试。",
+            "OK": "确定"
+          }
+        },
+        {
+          "typeContains": "UnsavedChangesDialog",
+          "map": {
+            "Your changes stay in LittleBigMouse and come back with the window, but they are not saved: they are lost if LittleBigMouse exits or the computer restarts. The mouse engine keeps the layout you last applied.": "你的修改目前暂存在窗口中，尚未保存到磁盘：如果退出 LittleBigMouse 或重启电脑，修改将会丢失。鼠标引擎当前仍沿用上次应用的布局。",
+            "Your changes to the layout will be lost. The mouse engine keeps the layout you last applied.": "你对布局的未保存修改将会丢失，鼠标引擎将保持上次应用的布局。",
+            "Keep unsaved": "暂不保存",
+            "Lose changes": "放弃修改",
+            "Unsaved layout": "布局尚未保存",
+            "Your layout has not been saved": "当前布局尚未保存",
+            "Live update is on, so this layout is the one currently driving the mouse — saving it keeps what you have been feeling.": "实时生效已开启，当前鼠标正在使用这套布局——保存后即可永久保留当前手感。",
+            "Cancel": "取消",
+            "Save": "保存"
+          }
+        }
+      ]
+    },
+    "LittleBigMouse.Plugin.Layout.Avalonia.dll": {
+      "rules": [
+        {
+          "typeContains": "ScreenSizePlugin",
+          "map": {
+            "Size": "物理尺寸"
+          }
+        },
+        {
+          "typeContains": "MonitorLocationPlugin",
+          "map": {
+            "Location": "屏幕位置"
+          }
+        },
+        {
+          "typeContains": "BorderResistancePlugin",
+          "map": {
+            "Border resistance": "边框阻力"
+          }
+        },
+        {
+          "typeContains": "BorderResistanceView",
+          "map": {
+            "Show the sections on the real screens": "在实际屏幕上高亮显示阻力区段",
+            "Section": "区段",
+            "resistance": "阻力",
+            "block": "阻挡",
+            "Move": "移动",
+            "Resistance in mm opposing a plain cursor move": "普通移动光标跨屏时的阻力值（毫米）",
+            "Drag": "拖动",
+            "Resistance in mm opposing a move made with a mouse button held": "按住鼠标拖动窗口跨屏时的阻力值（毫米）",
+            "Mirror": "镜像",
+            "Copy this section onto the facing edge of the monitor across it": "将此区段复制到对面显示器的对应边缘",
+            "Delete": "删除",
+            "Remove this section (Delete)": "删除此区段（Delete）",
+            "This edge is fully blocked in both modes. Ctrl still forces a crossing on Windows and X11, but not on Wayland.": "此边缘在移动和拖动模式下均已完全阻挡。在 Windows 和 X11 下按住 Ctrl 仍可强制穿越（Wayland 不支持）。"
+          }
+        },
+        {
+          "typeContains": "Tester",
+          "map": {
+            "Update": "更新"
+          }
+        }
+      ]
+    },
+    "LittleBigMouse.Plugin.Vcp.Avalonia.dll": {
+      "rules": [
+        {
+          "typeContains": "VcpPlugin",
+          "map": {
+            "Vcp control": "VCP 显示控制"
+          }
+        },
+        {
+          "typeContains": "VcpScreenView",
+          "map": {
+            "Probing DDC/CI…": "正在检测 DDC/CI…",
+            "Samsung Tizen · local network remote": "三星 Tizen · 局域网遥控",
+            "CONNECTED": "已连接",
+            "Connection and macro settings": "连接与宏设置",
+            "NETWORK ADDRESS": "网络地址",
+            "Monitor IPv4 address": "显示器 IPv4 地址",
+            "Discover": "自动发现",
+            "Pair": "配对",
+            "WI-FI MAC": "Wi-Fi MAC 地址",
+            "Detected automatically": "自动检测",
+            "Picture macro · experimental": "图像宏 · 实验性",
+            "Run macro": "运行宏",
+            "Picture settings are driven by remote-key macros; Tizen does not expose readable VCP values.": "图像设置通过遥控按键宏实现；Tizen 系统不提供可读取的 VCP 数值。",
+            "Wake monitor": "唤醒显示器",
+            "REMOTE": "遥控器",
+            "Power off": "关机",
+            "Home": "主页",
+            "Settings": "设置",
+            "Source": "信号源",
+            "Up": "上",
+            "Left": "左",
+            "Select": "确认",
+            "OK": "确定",
+            "Right": "右",
+            "Down": "下",
+            "Volume down": "降低音量",
+            "Mute": "静音",
+            "MUTE": "静音",
+            "Volume up": "提高音量",
+            "Rewind": "快退",
+            "Play or pause": "播放/暂停",
+            "Stop": "停止",
+            "Fast forward": "快进",
+            "Back": "返回",
+            "Keyboard · arrows  Enter  Esc": "支持键盘：方向键 / Enter / Esc",
+            "Local network remote": "局域网遥控",
+            "Projector IPv4 address": "投影仪 IPv4 地址",
+            "CONTROLLER MAC": "控制器 MAC",
+            "Detected from the route": "从路由自动检测",
+            "PROJECTOR MAC": "投影仪 MAC",
+            "Optional · Wake-on-LAN only": "可选 · 仅用于网络唤醒",
+            "VIDAA CERTIFICATE": "VIDAA 证书",
+            "Save address": "保存地址",
+            "Request PIN": "请求配对码",
+            "PIN shown on projector": "输入投影仪显示的 PIN 码",
+            "Select Request PIN: the projector will display the VIDAA app pairing code. SupportView, HomeKit and ConnectLife PINs are not compatible.": "点击「请求配对码」后投影仪会显示 VIDAA 配对码。不兼容 SupportView、HomeKit 和 ConnectLife 的配对码。",
+            "Remote key macro · experimental": "遥控按键宏 · 实验性",
+            "Try raw KEY_* names. A number after a key sets its delay in milliseconds.": "输入原始 KEY_* 按键名，按键后跟数字表示延迟毫秒数。",
+            "Laser level · experimental": "激光亮度 · 实验性",
+            "The slider sends its 0–10 value as a raw numeric payload to this platform_service action.": "该滑块会将 0–10 数值作为原始数字参数发送给此 platform_service 指令。",
+            "Send value": "发送数值",
+            "Picture setting · experimental": "图像参数 · 实验性",
+            "Ask the projector for its own menu catalogue before trying an ID. A named laser setting is selected automatically below.": "在尝试菜单 ID 前，先向投影仪读取其菜单目录；下方会自动选中命名匹配的激光设置。",
+            "Read VIDAA picture settings": "读取 VIDAA 图像参数",
+            "MENU ID": "菜单 ID",
+            "VALUE": "数值",
+            "Send picture setting": "发送图像参数",
+            "Known IDs: 4 picture mode, 6 contrast, 7 software brightness. Avoid 50: it resets picture settings on some models.": "已知 ID：4 图像模式、6 对比度、7 软件亮度。请勿使用 50：部分机型会重置图像设置。",
+            "MQTT learn · picture settings": "MQTT 学习 · 图像参数",
+            "Start the continuous listener, then send picture settings or use the physical remote. Newest messages appear immediately at the top.": "开启持续监听后，发送图像设置或使用实体遥控器，最新消息会立即显示在顶部。",
+            "Clear": "清空",
+            "Look for platform_service/data/picturesetting and its menu_id. Retained snapshots, duplicates, pairing messages and tokens are filtered and never saved.": "请留意 platform_service/data/picturesetting 及其 menu_id。保留快照、重复消息、配对信息与令牌均会被过滤且不保存。",
+            "Wake projector": "唤醒投影仪",
+            "VOL": "音量",
+            "Absolute volume · 0–100": "绝对音量 · 0–100",
+            "LASER": "激光",
+            "Experimental laser level · 0–10": "实验性激光亮度 · 0–10",
+            "Image": "图像",
+            "Follow changes made on the monitor's own menu: re-read all levels every second, for two minutes.": "实时同步显示器 OSD 菜单的调节：每秒重读一次各项参数，持续 2 分钟。",
+            "Live read": "实时读取",
+            "Brightness": "亮度",
+            "Contrast": "对比度",
+            "White balance — gain": "白平衡 — 增益",
+            "Red": "红",
+            "Green": "绿",
+            "Blue": "蓝",
+            "Advanced — drive, calibration": "高级 — 驱动与校色",
+            "Drive": "驱动",
+            "Calibration": "校色",
+            "White point (K)": "白点色温 (K)",
+            "Observer": "观察者视角",
+            "Speed": "速度",
+            "Monitor-specific settings": "显示器专属设置",
+            "Test channel pairs": "测试通道组合",
+            "Tune white point": "校准白点",
+            "Clear data": "清除数据",
+            "DDC/CI not available on this monitor.": "此显示器不支持或未开启 DDC/CI。",
+            "Try anyway": "仍然尝试",
+            "Test patterns": "测试图样",
+            "ArgyllCMS (spotread) not found — install argyllcms": "未找到 ArgyllCMS (spotread)，请先安装 argyllcms",
+            "Initializing instrument — calibration may be requested…": "正在初始化校色仪，可能需要进行设备校准…",
+            "Measurement failed — tuning stopped": "测量失败，校色已停止",
+            "Stopping…": "正在停止…",
+            "White point tuning done": "白点校准完成",
+            "Tuning stopped": "校色已停止"
+          }
+        },
+        {
+          "typeContains": "HisenseControlViewModel",
+          "map": {
+            "Start listening": "开始监听",
+            "Stop listening": "停止监听",
+            "Stopping MQTT listener…": "正在停止 MQTT 监听…"
+          }
+        }
+      ]
+    },
+    "LittleBigMouse.Plugin.Wallpaper.Avalonia.dll": {
+      "rules": [
+        {
+          "typeContains": "WallpaperPlugin",
+          "map": {
+            "Wallpaper": "壁纸"
+          }
+        },
+        {
+          "typeContains": "WallpaperFrameView",
+          "map": {
+            "Per screen": "单屏独立",
+            "Span": "跨屏拼接",
+            "Image": "图片",
+            "Color": "纯色",
+            "One image across all screens, sliced to match the physical layout.": "将一张壁纸按各显示器的真实物理布局自动裁切并拼接显示。",
+            "Choose a wallpaper image": "选择壁纸图片",
+            "Choose image…": "选择图片…"
+          }
+        }
+      ]
+    }
+  }
+}

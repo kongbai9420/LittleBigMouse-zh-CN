@@ -1,0 +1,240 @@
+name: Sync Upstream LittleBigMouse
+
+on:
+  schedule:
+    # 每 6 小时自动检测一次上游 mgth/LittleBigMouse 新版本
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: '即使当前版本已发布过，也强制重新打包发布'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  sync-and-release:
+    runs-on: windows-latest
+    shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check latest upstream release
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $headers = @{ "User-Agent" = "LittleBigMouse-zh-CN-Sync" }
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/mgth/LittleBigMouse/releases/latest" -Headers $headers
+          $tag = $rel.tag_name
+          $ver = $tag.TrimStart('v', 'V')
+
+          # 优先选择 Windows x64 安装包或压缩包
+          $asset = $rel.assets | Where-Object { $_.name -match '\.(exe|zip)$' -and $_.name -notmatch 'linux|arm64|symbols|pdb' } | Select-Object -First 1
+          if (-not $asset) {
+            $asset = $rel.assets | Where-Object { $_.name -match '\.(exe|zip)$' } | Select-Object -First 1
+          }
+          if (-not $asset) {
+            throw "未在上游 Release $tag 中找到可解析的 Windows 安装包或压缩包。"
+          }
+
+          Write-Host "Upstream latest tag: $tag"
+          Write-Host "Selected asset: $($asset.name) ($($asset.browser_download_url))"
+
+          # 检查本仓库是否已经发布过该 tag
+          $alreadyExists = $false
+          try {
+            gh release view $tag --repo "${{ github.repository }}" *> $null
+            if ($LASTEXITCODE -eq 0) { $alreadyExists = $true }
+          } catch {}
+
+          $force = "${{ inputs.force_release }}" -eq "true"
+          $shouldRun = (-not $alreadyExists) -or $force
+
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "upstream_url=$($rel.html_url)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "asset_name=$($asset.name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "asset_url=$($asset.browser_download_url)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "already_exists=$alreadyExists" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "should_run=$shouldRun" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          if (-not $shouldRun) {
+            Write-Host "本仓库已存在 $tag 的汉化发布版，本次无需更新。"
+          }
+
+      - name: Download and unpack upstream release
+        if: steps.upstream.outputs.should_run == 'True'
+        id: unpack
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP "lbm-upstream"
+          $extractDir = Join-Path $work "extracted"
+          New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+
+          $assetName = "${{ steps.upstream.outputs.asset_name }}"
+          $assetUrl = "${{ steps.upstream.outputs.asset_url }}"
+          $assetPath = Join-Path $work $assetName
+
+          Write-Host "Downloading $assetUrl ..."
+          Invoke-WebRequest -Uri $assetUrl -OutFile $assetPath
+
+          if ($assetName -match '\.zip$') {
+            Expand-Archive -Path $assetPath -DestinationPath $extractDir -Force
+          } else {
+            Write-Host "Installing innoextract to unpack Inno Setup installer..."
+            choco install innoextract -y --no-progress | Out-Null
+            innoextract --silent --output-dir "$extractDir" "$assetPath"
+            if ($LASTEXITCODE -ne 0) {
+              throw "innoextract 解包失败（可能上游更换了打包格式）。"
+            }
+          }
+
+          $uiDll = Get-ChildItem -Path $extractDir -Filter "LittleBigMouse.Ui.Avalonia.dll" -Recurse -File | Select-Object -First 1
+          if (-not $uiDll) {
+            throw "解包后未找到 LittleBigMouse.Ui.Avalonia.dll"
+          }
+
+          Write-Host "Found LBM directory: $($uiDll.DirectoryName)"
+          "lbm_dir=$($uiDll.DirectoryName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Verify patch compatibility and detect new UI strings
+        if: steps.upstream.outputs.should_run == 'True'
+        id: verify
+        run: |
+          $lbmDir = "${{ steps.unpack.outputs.lbm_dir }}"
+          $testOut = Join-Path $env:RUNNER_TEMP "lbm-patched-test"
+          $patchLog = Join-Path $env:RUNNER_TEMP "patch-summary.txt"
+          $missingReport = Join-Path $env:RUNNER_TEMP "missing-report.md"
+
+          # 1. 执行汉化测试（也会自动下载 lib/Mono.Cecil.dll）
+          & .\scripts\patch.ps1 -Mode Apply -LbmDir $lbmDir -OutputDir $testOut -NoRestart | Tee-Object -FilePath $patchLog
+          if ($LASTEXITCODE -ne 0) { throw "patch.ps1 兼容性测试失败！" }
+
+          # 2. 校验生成的 DLL 可被 Mono.Cecil 正常重新读取
+          Add-Type -Path ".\lib\Mono.Cecil.dll"
+          foreach ($f in Get-ChildItem $testOut -Filter "*.dll") {
+            $asm = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($f.FullName)
+            Write-Host "Verified OK: $($f.Name) (Types: $($asm.MainModule.Types.Count))"
+            $asm.Dispose()
+          }
+
+          # 3. 扫描新增未翻译 UI 词条
+          $checkOut = & .\scripts\check-untranslated.ps1 -LbmDir $lbmDir -ReportPath $missingReport
+          $missingLine = $checkOut | Where-Object { $_ -match '^MISSING_COUNT=(\d+)$' } | Select-Object -Last 1
+          $missingCount = if ($missingLine -match '(\d+)') { [int]$Matches[1] } else { 0 }
+
+          "missing_count=$missingCount" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "missing_report=$missingReport" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "patch_log=$patchLog" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Update targetVersion in translations.json
+        if: steps.upstream.outputs.should_run == 'True'
+        run: |
+          $ver = "${{ steps.upstream.outputs.version }}"
+          $raw = Get-Content ".\translations.json" -Raw -Encoding UTF8
+          $updated = [regex]::Replace($raw, '"targetVersion"\s*:\s*"[^"]*"', "`"targetVersion`": `"$ver`"", 1)
+          if ($updated -ne $raw) {
+            $updated | Set-Content -Path ".\translations.json" -Encoding UTF8 -NoNewline
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add translations.json
+            git commit -m "chore: sync targetVersion to $ver"
+            git push
+          }
+
+      - name: Package One-Click Chinese Patcher ZIP
+        if: steps.upstream.outputs.should_run == 'True'
+        id: pkg
+        run: |
+          $tag = "${{ steps.upstream.outputs.tag }}"
+          $stage = Join-Path $env:RUNNER_TEMP "LittleBigMouse-zh-CN-$tag"
+          $zipPath = Join-Path $env:RUNNER_TEMP "LittleBigMouse-zh-CN-$tag.zip"
+          New-Item -ItemType Directory -Path "$stage\scripts", "$stage\lib" -Force | Out-Null
+
+          Copy-Item ".\一键汉化.bat", ".\一键还原.bat", ".\translations.json", ".\README.md", ".\LICENSE", ".\THIRD-PARTY-NOTICES.md" -Destination $stage -Force
+          Copy-Item ".\scripts\patch.ps1" -Destination "$stage\scripts\" -Force
+          Copy-Item ".\lib\Mono.Cecil.dll" -Destination "$stage\lib\" -Force
+
+          Compress-Archive -Path "$stage\*" -DestinationPath $zipPath -Force
+          Write-Host "Packaged release archive: $zipPath"
+          "zip_path=$zipPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Publish GitHub Release
+        if: steps.upstream.outputs.should_run == 'True'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.upstream.outputs.tag }}"
+          $upstreamUrl = "${{ steps.upstream.outputs.upstream_url }}"
+          $zipPath = "${{ steps.pkg.outputs.zip_path }}"
+          $missingCount = [int]"${{ steps.verify.outputs.missing_count }}"
+          $patchSummary = (Get-Content "${{ steps.verify.outputs.patch_log }}" -Raw -Encoding UTF8).Trim()
+
+          $notesPath = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          $missingHint = if ($missingCount -gt 0) {
+            "> ⚠️ 检测到上游此版本新增 **$missingCount** 条可能未翻译的 UI 词条，已自动创建 Issue 跟踪补充。现有词条已全部通过兼容性测试，可正常使用。"
+          } else {
+            "> ✅ 已对上游此版本完成全量兼容性验证，未检测到新增未翻译词条。"
+          }
+
+          @"
+          ## LittleBigMouse $tag 一键简体中文汉化补丁
+
+          - **适配上游版本**：[$tag]($upstreamUrl)
+          - **本包内容**：纯一键汉化工具与词典（不含上游程序二进制，已预打包 MIT 开源库 ``Mono.Cecil.dll``，解压即可离线运行）
+
+          $missingHint
+
+          ### 使用方法
+          1. 先从官方安装 [LittleBigMouse $tag]($upstreamUrl)
+          2. 下载下方 ``LittleBigMouse-zh-CN-$tag.zip`` 并解压到任意目录
+          3. 双击 **``一键汉化.bat``**（确认 UAC 管理员权限）即可完成备份、汉化并重启软件
+          4. 如需恢复原版英文，双击 **``一键还原.bat``** 即可
+
+          ### 自动兼容性验证结果
+          ``````text
+          $patchSummary
+          ``````
+          "@ | Set-Content -Path $notesPath -Encoding UTF8
+
+          if ("${{ steps.upstream.outputs.already_exists }}" -eq "True") {
+            gh release edit $tag --notes-file $notesPath
+            gh release upload $tag $zipPath --clobber
+          } else {
+            gh release create $tag $zipPath --title "LittleBigMouse $tag 一键汉化补丁" --notes-file $notesPath
+          }
+
+      - name: Open Issue if new untranslated UI strings detected
+        if: steps.upstream.outputs.should_run == 'True' && steps.verify.outputs.missing_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.upstream.outputs.tag }}"
+          $count = "${{ steps.verify.outputs.missing_count }}"
+          $upstreamUrl = "${{ steps.upstream.outputs.upstream_url }}"
+          $title = "[上游更新] LittleBigMouse $tag 检测到 $count 条新增未翻译词条"
+
+          # 避免对同一版本重复建 Issue
+          $existing = gh issue list --state open --search "in:title `"LittleBigMouse $tag`"" --json number | ConvertFrom-Json
+          if ($existing -and $existing.Count -gt 0) {
+            Write-Host "已存在针对 $tag 的跟踪 Issue (#$($existing[0].number))，跳过重复创建。"
+            exit 0
+          }
+
+          $reportBody = Get-Content "${{ steps.verify.outputs.missing_report }}" -Raw -Encoding UTF8
+          $bodyPath = Join-Path $env:RUNNER_TEMP "issue-body.md"
+          @"
+          上游已发布新版本：[$tag]($upstreamUrl)
+
+          $reportBody
+
+          ---
+          补全 ``translations.json`` 后，可在 **Actions → Sync Upstream LittleBigMouse → Run workflow** 勾选 ``force_release`` 重新发布完整汉化包。
+          "@ | Set-Content -Path $bodyPath -Encoding UTF8
+
+          gh issue create --title $title --body-file $bodyPath

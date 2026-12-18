@@ -1,0 +1,15 @@
+# 本地备份的上游原版 DLL（切勿提交到仓库）
+backup/
+
+# 运行时自动下载的第三方库（GitHub Release 打包时会自动包含）
+lib/Mono.Cecil.dll
+lib/*.nupkg
+
+# 临时分析与测试输出
+test-out/
+extracted-strings.json
+ui-candidates.txt
+*.zh.tmp
+*.log
+.DS_Store
+Thumbs.db
