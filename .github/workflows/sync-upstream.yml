@@ -51,9 +51,15 @@ jobs:
           # 检查本仓库是否已经发布过该 tag
           $alreadyExists = $false
           try {
-            gh release view $tag --repo "${{ github.repository }}" *> $null
-            if ($LASTEXITCODE -eq 0) { $alreadyExists = $true }
-          } catch {}
+            $repoHeaders = @{
+              "User-Agent"    = "LittleBigMouse-zh-CN-Sync"
+              "Authorization" = "Bearer $env:GH_TOKEN"
+            }
+            Invoke-RestMethod -Uri "https://api.github.com/repos/${{ github.repository }}/releases/tags/$tag" -Headers $repoHeaders | Out-Null
+            $alreadyExists = $true
+          } catch {
+            $alreadyExists = $false
+          }
 
           $force = "${{ inputs.force_release }}" -eq "true"
           $shouldRun = (-not $alreadyExists) -or $force
