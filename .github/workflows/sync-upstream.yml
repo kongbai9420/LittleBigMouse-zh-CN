@@ -94,12 +94,12 @@ jobs:
           if ($assetName -match '\.zip$') {
             Expand-Archive -Path $assetPath -DestinationPath $extractDir -Force
           } else {
-            Write-Host "Installing innoextract to unpack Inno Setup installer..."
-            choco install innoextract -y --no-progress | Out-Null
-            innoextract --silent --output-dir "$extractDir" "$assetPath"
-            if ($LASTEXITCODE -ne 0) {
-              throw "innoextract 解包失败（可能上游更换了打包格式）。"
+            Write-Host "Silently installing Inno Setup package into $extractDir ..."
+            $p = Start-Process -FilePath $assetPath -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /NOICONS /DIR=`"$extractDir`"" -Wait -PassThru
+            if ($p.ExitCode -ne 0) {
+              throw "静默提取安装包失败，ExitCode=$($p.ExitCode)"
             }
+            Get-Process -Name "*LittleBigMouse*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           }
 
           $uiDll = Get-ChildItem -Path $extractDir -Filter "LittleBigMouse.Ui.Avalonia.dll" -Recurse -File | Select-Object -First 1
