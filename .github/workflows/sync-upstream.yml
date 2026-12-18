@@ -120,7 +120,7 @@ jobs:
           $missingReport = Join-Path $env:RUNNER_TEMP "missing-report.md"
 
           # 1. 执行汉化测试（也会自动下载 lib/Mono.Cecil.dll）
-          & .\scripts\patch.ps1 -Mode Apply -LbmDir $lbmDir -OutputDir $testOut -NoRestart | Tee-Object -FilePath $patchLog
+          pwsh -NoProfile -File .\scripts\patch.ps1 -Mode Apply -LbmDir $lbmDir -OutputDir $testOut -NoRestart | Tee-Object -FilePath $patchLog
           if ($LASTEXITCODE -ne 0) { throw "patch.ps1 兼容性测试失败！" }
 
           # 2. 校验生成的 DLL 可被 Mono.Cecil 正常重新读取
@@ -132,7 +132,8 @@ jobs:
           }
 
           # 3. 扫描新增未翻译 UI 词条
-          $checkOut = & .\scripts\check-untranslated.ps1 -LbmDir $lbmDir -ReportPath $missingReport
+          $checkOut = pwsh -NoProfile -File .\scripts\check-untranslated.ps1 -LbmDir $lbmDir -ReportPath $missingReport
+          if ($LASTEXITCODE -ne 0) { throw "check-untranslated.ps1 执行失败！" }
           $missingLine = $checkOut | Where-Object { $_ -match '^MISSING_COUNT=(\d+)$' } | Select-Object -Last 1
           $missingCount = if ($missingLine -match '(\d+)') { [int]$Matches[1] } else { 0 }
 
